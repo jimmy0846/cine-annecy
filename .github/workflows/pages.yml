@@ -1,0 +1,40 @@
+name: Mise à jour des séances
+
+on:
+  schedule:
+    - cron: "17 4 * * *"  # chaque matin, 5 h 17 à Annecy l’hiver, 6 h 17 l’été
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+  actions: write  # pour la dernière étape
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploiement.outputs.page_url }}
+    env:
+      TZ: Europe/Paris
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m unittest test_cine
+      - run: python3 cine.py
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploiement
+        uses: actions/deploy-pages@v5
+      # GitHub coupe la tâche du matin après 60 jours sans activité sur un dépôt public : on la réactive à chaque passage.
+      - run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/pages.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

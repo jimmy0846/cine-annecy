@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f0e13">
+<title>À l’affiche à Annecy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;700&family=League+Gothic&display=swap">
+<style>
+:root {
+  --velours: #1f0e13;   /* fauteuils dans le noir */
+  --rideau: #2b141b;
+  --trait: #44252e;
+  --lumiere: #f4eadb;   /* faisceau du projecteur */
+  --penombre: #b59c97;
+  --ampoule: #f2b347;   /* ampoules de la marquise */
+  --ticket-vo: #f3d06a; /* rouleau de tickets jaune */
+  --ticket-vf: #e9b9a3; /* rouleau de tickets rose */
+  --encre: #2b1217;
+  --affiche: "League Gothic", "Arial Narrow", sans-serif;
+  --texte: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto; max-width: 46rem; padding: 0 1rem 3rem;
+  background: var(--velours); color: var(--lumiere);
+  font: 400 1rem/1.4 var(--texte);
+  font-kerning: normal; text-rendering: optimizeLegibility;
+}
+h1, h2 { margin: 0; font-family: var(--affiche); font-weight: 400; letter-spacing: .01em; hyphens: none; }
+h1 { padding-top: 1.5rem; font-size: clamp(2.4rem, 9vw, 3.4rem); line-height: 1; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--ampoule); outline-offset: 2px; }
+#maj { margin: .35rem 0 0; color: var(--penombre); font-size: .9rem; }
+#maj.vieux { color: var(--ampoule); }
+
+/* Sur téléphone, chaque rangée de filtres tient sur une ligne et défile de côté */
+.defile {
+  display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding: .2rem 2rem .2rem 1rem;
+  -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), #0000);
+          mask-image: linear-gradient(90deg, #000 calc(100% - 2rem), #0000);
+}
+.defile::-webkit-scrollbar { display: none; }
+.defile > * { flex: none; }
+
+/* Les jours, façon lettres de marquise, restent en haut */
+.bandeau { position: sticky; top: 0; z-index: 1; margin: 1rem -1rem 0; background: var(--velours); border-bottom: 1px solid var(--trait); }
+#jours { gap: .2rem; padding-bottom: 0; }
+#jours button {
+  padding: .35rem .55rem .3rem; border: 0; border-bottom: 3px solid transparent; background: none;
+  color: var(--penombre); font: 400 1.35rem/1 var(--affiche); letter-spacing: .02em; white-space: nowrap;
+}
+#jours button[aria-pressed="true"] { color: var(--ampoule); border-bottom-color: var(--ampoule); }
+
+.choix { display: flex; gap: .4rem; }
+.choix.defile { margin: .6rem -1rem 0; }
+.choix button {
+  padding: .4rem .8rem; border: 1px solid var(--trait); border-radius: 999px; background: none;
+  color: var(--penombre); font-size: .92rem; white-space: nowrap;
+}
+.choix button[aria-pressed="true"] { border-color: var(--ampoule); background: rgb(242 179 71 / .14); color: var(--lumiere); }
+#recherche {
+  width: 100%; margin-top: .8rem; padding: .6rem .85rem;
+  border: 1px solid var(--trait); border-radius: 6px; background: var(--rideau); font-size: 1rem;
+}
+#recherche::placeholder { color: var(--penombre); }
+
+.resume { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin: 1.6rem 0 .3rem; }
+.resume .choix { margin: 0; }
+#compte { margin: 0; color: var(--penombre); }
+
+/* Un horaire = un ticket de rouleau : jaune en VO, rose en VF */
+.ticket {
+  --papier: var(--ticket-vf);
+  display: inline-flex; align-items: stretch;
+  border-radius: 3px; background: var(--papier); color: var(--encre); text-decoration: none;
+  -webkit-mask: radial-gradient(circle 5px at 0 50%, #0000 4.5px, #000 5px) left / 51% 100% no-repeat,
+                radial-gradient(circle 5px at 100% 50%, #0000 4.5px, #000 5px) right / 51% 100% no-repeat;
+          mask: radial-gradient(circle 5px at 0 50%, #0000 4.5px, #000 5px) left / 51% 100% no-repeat,
+                radial-gradient(circle 5px at 100% 50%, #0000 4.5px, #000 5px) right / 51% 100% no-repeat;
+}
+.ticket.vo { --papier: var(--ticket-vo); }
+.ticket .heure { padding: .38rem .45rem .3rem .75rem; font: 400 1.45rem/1 var(--affiche); letter-spacing: .02em; white-space: nowrap; }
+.ticket .version {
+  display: flex; align-items: center; padding: 0 .7rem 0 .45rem;
+  border-left: 2px dotted rgb(43 18 23 / .4); font-size: .74rem; font-weight: 700; letter-spacing: .06em; white-space: nowrap;
+}
+a.ticket:hover { filter: brightness(1.07); }
+a.ticket:active { filter: brightness(.92); }
+a.ticket:focus-visible { -webkit-mask: none; mask: none; }  /* le masque cacherait le contour */
+
+.film { display: grid; grid-template-columns: 4.4rem 1fr; gap: .25rem 1rem; padding: 1.25rem 0; border-top: 1px solid var(--trait); }
+.film img, .sans-affiche { width: 4.4rem; height: auto; aspect-ratio: 3 / 4; border-radius: 2px; background: var(--rideau); object-fit: cover; }
+.film h2 { font-size: 1.75rem; line-height: 1.05; }
+.meta { margin: .3rem 0 0; color: var(--penombre); font-size: .9rem; }
+.classique { margin: .3rem 0 0; color: var(--ampoule); font-size: .9rem; font-weight: 700; }
+.rangs { grid-column: 1 / -1; display: grid; gap: .6rem; margin-top: .75rem; }
+.rang { display: grid; grid-template-columns: 5.25rem 1fr; gap: .6rem; align-items: start; }
+.salle { padding-top: .45rem; color: var(--penombre); font-size: .9rem; line-height: 1.2; }
+.tickets { display: flex; flex-wrap: wrap; gap: .45rem; }
+.bloc { display: grid; gap: .45rem; }
+.bloc + .bloc { margin-top: .5rem; }
+.nom-salle { margin: 0; font-size: .9rem; font-weight: 700; }
+
+.jour { margin: 2rem 0 .3rem; font-size: 1.6rem; }
+.ligne { display: grid; grid-template-columns: minmax(7.6rem, max-content) 1fr; gap: 1rem; align-items: center; padding: .55rem 0; border-top: 1px solid var(--trait); }
+.ligne .ticket { justify-self: start; }
+.ligne .titre { margin: 0; font-weight: 700; line-height: 1.25; }
+.ligne .meta { margin-top: .15rem; }
+
+.vide { padding: 2.5rem 0; color: var(--penombre); }
+.vide p { margin: 0; }
+.vide button { margin-top: .8rem; padding: .5rem 1rem; border: 1px solid var(--ampoule); border-radius: 999px; background: none; color: var(--ampoule); }
+footer { max-width: 60ch; margin-top: 3rem; color: var(--penombre); font-size: .85rem; }
+
+@media (min-width: 40rem) {
+  .defile { flex-wrap: wrap; overflow: visible; padding: .2rem 0; -webkit-mask-image: none; mask-image: none; }
+  .choix.defile { margin: .7rem 0 0; }
+  .bandeau { margin: 1rem 0 0; }
+  .film { grid-template-columns: 6rem 1fr; column-gap: 1.25rem; }
+  .film img, .sans-affiche { width: 6rem; }
+  .rangs { grid-column: 2; }
+  .rang { grid-template-columns: 8.5rem 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>À l’affiche à Annecy</h1>
+  <p id="maj"></p>
+</header>
+<div class="bandeau"><div id="jours" class="defile" role="group" aria-label="Jour"></div></div>
+<div class="choix defile" role="group" aria-label="Moment de la journée">
+  <button type="button" data-filtre="moment" data-valeur="tout">Toute la journée</button>
+  <button type="button" data-filtre="moment" data-valeur="matin">Matin</button>
+  <button type="button" data-filtre="moment" data-valeur="aprem">Après-midi</button>
+  <button type="button" data-filtre="moment" data-valeur="soir">Soir</button>
+</div>
+<div class="choix defile" role="group" aria-label="Version et classiques">
+  <button type="button" data-filtre="version" data-valeur="toutes">VO et VF</button>
+  <button type="button" data-filtre="version" data-valeur="VO">VO</button>
+  <button type="button" data-filtre="version" data-valeur="VF">VF</button>
+  <button type="button" data-filtre="classiques">Classiques (10 ans et plus)</button>
+</div>
+<div class="choix defile" id="salles" role="group" aria-label="Salles"></div>
+<input type="search" id="recherche" placeholder="Chercher un film" aria-label="Chercher un film par son titre">
+<div class="resume">
+  <p id="compte" aria-live="polite"></p>
+  <div class="choix" role="group" aria-label="Affichage">
+    <button type="button" data-filtre="vue" data-valeur="film">Par film</button>
+    <button type="button" data-filtre="vue" data-valeur="heure">Par horaire</button>
+  </div>
+</div>
+<main id="liste"></main>
+<footer>Horaires relevés chaque matin sur AlloCiné. Un horaire ouvre la billetterie de la salle quand elle est en ligne.</footer>
+
+<script id="donnees" type="application/json">DONNEES</script>
+<script>
+const D = JSON.parse(document.getElementById('donnees').textContent);
+const FINE = '\u202f';  // espace fine insécable
+const etat = { jour: '', moment: 'tout', version: 'toutes', classiques: false, salles: new Set(), q: '', vue: 'film' };
+
+const deux = n => String(n).padStart(2, '0');
+const jourIso = d => `${d.getFullYear()}-${deux(d.getMonth() + 1)}-${deux(d.getDate())}`;
+const decale = n => { const d = new Date(); d.setDate(d.getDate() + n); return jourIso(d); };
+const maintenant = () => { const d = new Date(); return `${jourIso(d)}T${deux(d.getHours())}:${deux(d.getMinutes())}`; };
+const heure = t => `${+t.slice(11, 13)}${FINE}h${FINE}${t.slice(14, 16)}`;
+const momentDe = t => { const h = +t.slice(11, 13); return h < 12 ? 'matin' : h < 18 ? 'aprem' : 'soir'; };
+const jourCourt = j => new Date(j + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric' });
+const jourLong = j => new Date(j + 'T12:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const majuscule = s => s.charAt(0).toUpperCase() + s.slice(1);
+const sansAccent = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const pluriel = (n, mot) => `${n} ${mot}${n > 1 ? 's' : ''}`;
+
+function h(tag, attrs, ...enfants) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (typeof v === 'function') el.addEventListener(k, v); else el.setAttribute(k, v);
+  }
+  el.append(...enfants.flat().filter(e => e !== null && e !== undefined && e !== false && e !== ''));
+  return el;
+}
+
+function grouper(liste, cle) {
+  const groupes = new Map();
+  for (const x of liste) { const k = cle(x); if (!groupes.has(k)) groupes.set(k, []); groupes.get(k).push(x); }
+  return groupes;
+}
+
+// Une séance : [film, salle, 'AAAA-MM-JJTHH:MM', 'VO' ou 'VF', '3D'…, lien de réservation]
+function filtrer() {
+  const t0 = maintenant(), q = sansAccent(etat.q.trim());
+  return D.seances.filter(([f, s, t, v]) =>
+    t > t0
+    && (etat.jour === 'semaine' || t.startsWith(etat.jour))
+    && (etat.moment === 'tout' || momentDe(t) === etat.moment)
+    && (etat.version === 'toutes' || v === etat.version)
+    && (!etat.classiques || D.films[f].classique)
+    && (!etat.salles.size || etat.salles.has(s))
+    && (!q || sansAccent(D.films[f].titre).includes(q)));
+}
+
+function ticket([f, s, t, v, format, lien]) {
+  const version = format ? `${v} ${format}` : v;
+  const contenu = [h('span', { class: 'heure' }, heure(t)), h('span', { class: 'version' }, version)];
+  const classe = `ticket ${v === 'VO' ? 'vo' : 'vf'}`;
+  if (!lien) return h('span', { class: classe }, contenu);
+  return h('a', {
+    class: classe, href: lien, target: '_blank', rel: 'noopener',
+    'aria-label': `Réserver ${D.films[f].titre}, ${D.salles[s]}, ${jourLong(t.slice(0, 10))} à ${heure(t)}, ${version}`,
+  }, contenu);
+}
+
+const rang = (etiquette, seances) =>
+  h('div', { class: 'rang' }, h('span', { class: 'salle' }, etiquette), h('div', { class: 'tickets' }, seances.map(ticket)));
+
+function parFilm(liste) {
+  const semaine = etat.jour === 'semaine';
+  return [...grouper(liste, x => x[0])].map(([f, seances]) => {
+    const film = D.films[f];
+    const parSalle = [...grouper(seances, x => x[1])];
+    return h('article', { class: 'film' },
+      film.affiche
+        ? h('img', { src: film.affiche, alt: '', loading: 'lazy', width: 105, height: 140,
+            error: e => e.target.replaceWith(h('div', { class: 'sans-affiche' })) })
+        : h('div', { class: 'sans-affiche' }),
+      h('div', {},
+        h('h2', {}, film.titre),
+        h('p', { class: 'meta' }, [film.annee, film.duree, film.real].filter(Boolean).join(', ')),
+        film.classique && h('p', { class: 'classique' }, 'Classique')),
+      h('div', { class: 'rangs' }, semaine
+        // Sur la semaine : la salle en titre, puis une ligne par jour
+        ? parSalle.map(([s, ss]) => h('div', { class: 'bloc' }, h('p', { class: 'nom-salle' }, D.salles[s]),
+            [...grouper(ss, x => x[2].slice(0, 10))].map(([j, sj]) => rang(jourCourt(j), sj))))
+        : parSalle.map(([s, ss]) => rang(D.salles[s], ss))));
+  });
+}
+
+function parHoraire(liste) {
+  const semaine = etat.jour === 'semaine';
+  return [...grouper(liste, x => x[2].slice(0, 10))].flatMap(([jour, seances]) => [
+    semaine && h('h2', { class: 'jour' }, majuscule(jourLong(jour))),
+    ...seances.map(se => {
+      const film = D.films[se[0]];
+      const classique = film.classique ? `, classique${film.annee ? ` (${film.annee})` : ''}` : '';
+      return h('div', { class: 'ligne' }, ticket(se),
+        h('div', {}, h('p', { class: 'titre' }, film.titre), h('p', { class: 'meta' }, D.salles[se[1]] + classique)));
+    }),
+  ]).filter(Boolean);
+}
+
+function rendre() {
+  for (const b of document.querySelectorAll('[data-filtre]')) {
+    const { filtre, valeur } = b.dataset;
+    const actif = filtre === 'salle' ? (valeur === '' ? !etat.salles.size : etat.salles.has(+valeur))
+      : filtre === 'classiques' ? etat.classiques : etat[filtre] === valeur;
+    b.setAttribute('aria-pressed', String(actif));
+  }
+  const liste = filtrer();
+  const zone = document.getElementById('liste');
+  document.getElementById('compte').textContent = liste.length
+    ? `${pluriel(new Set(liste.map(x => x[0])).size, 'film')}, ${pluriel(liste.length, 'séance')}` : '';
+  if (!liste.length) {
+    zone.replaceChildren(h('div', { class: 'vide' },
+      h('p', {}, 'Aucune séance ne correspond à ces filtres.'),
+      h('button', { type: 'button', click: () => {
+        Object.assign(etat, { moment: 'tout', version: 'toutes', classiques: false, q: '' });
+        etat.salles.clear(); recherche.value = ''; rendre();
+      } }, 'Retirer les filtres')));
+    return;
+  }
+  zone.replaceChildren(...(etat.vue === 'film' ? parFilm(liste) : parHoraire(liste)));
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-filtre]');
+  if (!b) return;
+  const { filtre, valeur } = b.dataset;
+  if (filtre === 'classiques') etat.classiques = !etat.classiques;
+  else if (filtre === 'salle') {
+    const n = +valeur;
+    if (valeur === '') etat.salles.clear(); else if (etat.salles.has(n)) etat.salles.delete(n); else etat.salles.add(n);
+  } else etat[filtre] = valeur;
+  rendre();
+});
+const recherche = document.getElementById('recherche');
+recherche.addEventListener('input', () => { etat.q = recherche.value; rendre(); });
+
+const aujourdhui = decale(0), demain = decale(1), t0 = maintenant();
+const jours = [...new Set(D.seances.filter(x => x[2] > t0).map(x => x[2].slice(0, 10)))];
+document.getElementById('jours').append(
+  ...jours.map(j => h('button', { type: 'button', 'data-filtre': 'jour', 'data-valeur': j },
+    j === aujourdhui ? 'Aujourd’hui' : j === demain ? 'Demain' : jourCourt(j))),
+  h('button', { type: 'button', 'data-filtre': 'jour', 'data-valeur': 'semaine' }, 'Toute la semaine'));
+document.getElementById('salles').append(
+  h('button', { type: 'button', 'data-filtre': 'salle', 'data-valeur': '' }, 'Toutes les salles'),
+  ...D.salles.map((nom, i) => h('button', { type: 'button', 'data-filtre': 'salle', 'data-valeur': i }, nom)));
+etat.jour = jours[0] || 'semaine';
+
+const maj = new Date(D.maj), ligneMaj = document.getElementById('maj');
+const quand = jourIso(maj) === aujourdhui ? 'aujourd’hui' : jourIso(maj) === decale(-1) ? 'hier'
+  : `le ${maj.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`;
+ligneMaj.textContent = `Mise à jour ${quand} à ${maj.getHours()}${FINE}h${FINE}${deux(maj.getMinutes())}.`;
+if (Date.now() - maj > 36 * 3600e3) {
+  ligneMaj.classList.add('vieux');
+  ligneMaj.textContent += ' La mise à jour automatique n’a pas tourné depuis. Vérifie les horaires sur le site de la salle.';
+}
+rendre();
+</script>
+</body>
+</html>
