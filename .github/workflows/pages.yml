@@ -7,19 +7,17 @@ on:
   push:
     branches: [main]
 
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-  actions: write  # pour la dernière étape
+permissions: {}  # chaque job reçoit seulement les droits dont il a besoin
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  construire:
+  construire:  # lit les données d’AlloCiné : lecture du dépôt, rien d’autre
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     env:
       TZ: Europe/Paris
     steps:
@@ -34,6 +32,10 @@ jobs:
   publier:
     needs: construire
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      actions: write  # lire le paquet de la page, et la dernière étape
     environment:
       name: github-pages
       url: ${{ steps.deploiement.outputs.page_url }}

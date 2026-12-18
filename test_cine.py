@@ -1,4 +1,5 @@
 import datetime
+import json
 import unittest
 
 import cine
@@ -48,6 +49,15 @@ class Assembler(unittest.TestCase):
             ["Dune", "Pathé", "2026-12-18T21:00", "VO", "3D 4D", "https://billet.example/1"],
             ["Reprise récente", "Les Nemours", "2026-12-19T18:00", "VO", "", "https://billet.example/1"],
         ])
+
+
+class PageHtml(unittest.TestCase):
+    def test_un_titre_piege_reste_dans_le_bloc(self):
+        titre = "</script><!--<script>alert(1)</script>"
+        html = cine.page_html('<script type="application/json">DONNEES</script>', {"films": [{"titre": titre}]})
+        bloc = html.split(">", 1)[1].rsplit("</script>", 1)[0]
+        self.assertNotIn("<", bloc)  # rien ne peut fermer le bloc ni le faire passer en mode « commentaire »
+        self.assertEqual(json.loads(bloc)["films"][0]["titre"], titre)
 
 
 if __name__ == "__main__":

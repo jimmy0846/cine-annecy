@@ -122,6 +122,13 @@ def assembler(brut, aujourdhui):
     return {"salles": list(SALLES.values()), "films": films, "seances": seances}
 
 
+def page_html(modele, donnees):
+    """Met les données dans la page. Tout « < » est échappé : un titre ne peut ni fermer ni piéger le bloc <script>."""
+    assert modele.count(MARQUE) == 1, f"page.html doit contenir {MARQUE} une seule fois"
+    texte = json.dumps(donnees, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    return modele.replace(MARQUE, texte)
+
+
 def main():
     aujourdhui = datetime.date.today()
     jours = [(aujourdhui + datetime.timedelta(days=i)).isoformat() for i in range(JOURS)]
@@ -131,12 +138,9 @@ def main():
     donnees = assembler(brut, aujourdhui)
     donnees["maj"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes")
 
-    page = (ICI / "page.html").read_text(encoding="utf-8")
-    assert page.count(MARQUE) == 1, f"page.html doit contenir {MARQUE} une seule fois"
-    texte = json.dumps(donnees, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     sortie = ICI / "site" / "index.html"
     sortie.parent.mkdir(exist_ok=True)
-    sortie.write_text(page.replace(MARQUE, texte), encoding="utf-8")
+    sortie.write_text(page_html((ICI / "page.html").read_text(encoding="utf-8"), donnees), encoding="utf-8")
     print(f"{len(donnees['films'])} films, {len(donnees['seances'])} séances, écrit dans {sortie}")
 
 
